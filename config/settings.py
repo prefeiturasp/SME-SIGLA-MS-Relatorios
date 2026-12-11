@@ -4,6 +4,7 @@ Django settings for convocacao_processes project.
 
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -17,10 +18,8 @@ MS_PATH = os.environ.get("MS_PATH", "/ms-relatorios")
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-your-secret-key-here"
-)
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -101,7 +100,7 @@ else:
             "ENGINE": DB_ENGINE,
             "NAME": os.environ.get("DB_NAME", "db_sigla"),
             "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": os.environ["DB_PASSWORD"],
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
@@ -150,8 +149,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
 
 # DRF settings
 REST_FRAMEWORK = {
@@ -165,10 +169,12 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         # "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+        # "rest_framework.permissions.IsAuthenticated",
+        "rest_framework.permissions.AllowAny",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -241,9 +247,26 @@ ELASTIC_APM = {
         "ELASTIC_APM_ENVIRONMENT", AMBIENTE_APLICACAO
     ),
     "ENABLED": os.environ.get("ELASTIC_APM_ENABLED", "0") == "1",
-    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "all"),
-    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "1")
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
     == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "pwd",
+        "secret",
+        "token",
+        "authorization",
+        "api_key",
+        "apikey",
+        "access_token",
+        "refresh_token",
+        "credit_card",
+        "senha",
+        "x-api-key",
+        "cpf",
+        "rf",
+    ],
     "TRANSACTION_SAMPLE_RATE": float(
         os.environ.get("ELASTIC_APM_TRANSACTION_SAMPLE_RATE", "0.3")
     ),
@@ -284,8 +307,8 @@ consultados a cada chamada.
 
 ## Autenticação
 
-Nenhuma rota exige credencial. O cabeçalho `Authorization: Bearer` não é
-validado por este serviço, mas é repassado aos microsserviços que ele
+Nenhuma rota exige credencial. O cabeçalho `Authorization: Bearer` é aceito
+quando enviado e também é repassado aos microsserviços que este serviço
 consulta. Se um deles recusar o token, a falha aparece aqui como erro de
 comunicação: 500 na geração de relatório e 502 na extração de dados.
 
@@ -411,6 +434,19 @@ AGENDAS_API_KEY = os.environ.get("AGENDAS_API_KEY", "api-key-agendas")
 # API Key (autenticação entre microsserviços)
 API_KEY = os.environ.get("API_KEY", "api-key-relatorios")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
+
+JWT_SIGNING_KEY = os.environ.get(
+    "JWT_SIGNING_KEY",
+    os.environ.get("SECRET_KEY", "fallback-só-dev"),
+)
+
+SIMPLE_JWT = {
+    "SIGNING_KEY": JWT_SIGNING_KEY,
+    "ALGORITHM": "HS256",
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=1440),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
 
 # Relatórios configuration
 RELATORIO_CABECALHO_PADRAO = (
