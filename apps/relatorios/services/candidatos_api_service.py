@@ -356,7 +356,11 @@ class CandidatosService:
                         f"{agenda.get('uuid', 'desconhecido')}: {exc}"
                     )
                     resultado["agendas"].append(
-                        {"agenda": agenda, "candidatos": [], "erro": str(exc)}
+                        {
+                            "agenda": agenda,
+                            "candidatos": [],
+                            "erro": "Erro ao buscar candidatos.",
+                        }
                     )
             logger.info(
                 f"Processamento concluído: "
