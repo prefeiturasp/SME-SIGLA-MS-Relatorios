@@ -9,7 +9,6 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from requests import RequestException
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from relatorios.api.schemas.extracao_dados import (
@@ -31,8 +30,6 @@ class ExtracaoDadosViewSet(viewsets.GenericViewSet):
     GET /extracao-dados/          → list (filtrado por concurso_uuid e ano)
     GET /extracao-dados/total/    → action total (extração geral)
     """
-
-    permission_classes = [AllowAny]
 
     def list(self, request: Any, *args: Any, **kwargs: Any) -> Any:
         serializer = ExtracaoDadosQuerySerializer(data=request.query_params)

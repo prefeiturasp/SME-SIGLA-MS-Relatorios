@@ -175,10 +175,35 @@ staticfiles/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 .env.local
 .env.development
 .env.test
 .env.production
+
+# Chaves, certificados e credenciais
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+service-account*.json
+
+# Dumps de banco
+*.sql
+*.dump
+*.rdb
+
+# Relatórios gerados fora de media/
+exportacoes/
+
+# Ferramentas de IA
+.claude/settings.local.json
+CLAUDE.local.md
 
 # OS generated files
 .DS_Store
