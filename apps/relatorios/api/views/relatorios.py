@@ -9,7 +9,6 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status, viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from relatorios.api.schemas.relatorios import (
@@ -35,7 +34,6 @@ class RelatorioViewSet(viewsets.ModelViewSet):
 
     queryset = Relatorio.objects.all()
     serializer_class = RelatorioSerializer
-    permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ["tipo"]
     search_fields = ["tipo"]
@@ -136,7 +134,8 @@ class RelatorioViewSet(viewsets.ModelViewSet):
                 "Tipo de relatório inválido: %s - %s", tipo_relatorio, exc
             )
             return Response(
-                {"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST
+                {"error": "Tipo de relatório inválido."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
             logger.error(
@@ -146,6 +145,6 @@ class RelatorioViewSet(viewsets.ModelViewSet):
                 exc_info=True,
             )
             return Response(
-                {"error": f"Erro ao gerar relatório: {str(exc)}"},
+                {"error": "Erro ao gerar relatório."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

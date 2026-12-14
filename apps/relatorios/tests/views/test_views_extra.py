@@ -103,7 +103,7 @@ def test_create_handles_value_error(mock_factory: Any, client: Any) -> None:
         reverse("relatorio-list"), _payload(), format="json"
     )
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "tipo inválido" in response.data["error"]
+    assert response.data["error"] == "Tipo de relatório inválido."
 
 
 @patch("relatorios.api.views.relatorios.RelatorioFactory.obter_relatorio")
